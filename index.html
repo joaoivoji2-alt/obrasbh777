@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obras BH: Monitor Total</title>
+
+  <!-- Google Fonts: Display + Mono pairing for industrial-tech aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Dashboard Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== SCAN LINE OVERLAY (cyberpunk texture) ========== -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ========== TOP HEADER ========== -->
+  <header class="top-header">
+    <div class="header-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="10" height="10" stroke="#FF8C00" stroke-width="1.5"/>
+          <rect x="16" y="2" width="10" height="10" stroke="#FF8C00" stroke-width="1.5" opacity="0.5"/>
+          <rect x="2" y="16" width="10" height="10" stroke="#FF8C00" stroke-width="1.5" opacity="0.5"/>
+          <rect x="16" y="16" width="10" height="10" stroke="#FF8C00" stroke-width="1.5"/>
+          <line x1="12" y1="7" x2="16" y2="7" stroke="#FF8C00" stroke-width="1.5"/>
+          <line x1="21" y1="12" x2="21" y2="16" stroke="#FF8C00" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">OBRAS BH</span>
+        <span class="brand-subtitle">MONITOR TOTAL</span>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-row">
+      <div class="kpi-card" id="kpi-total">
+        <span class="kpi-label">TOTAL DE OBRAS</span>
+        <span class="kpi-value" id="val-total"><span class="kpi-loading">—</span></span>
+        <div class="kpi-bar"></div>
+      </div>
+      <div class="kpi-card" id="kpi-public">
+        <span class="kpi-label">OBRAS PÚBLICAS</span>
+        <span class="kpi-value" id="val-public"><span class="kpi-loading">—</span></span>
+        <div class="kpi-bar"></div>
+      </div>
+      <div class="kpi-card" id="kpi-licensed">
+        <span class="kpi-label">OBRAS LICENCIADAS</span>
+        <span class="kpi-value" id="val-licensed"><span class="kpi-loading">—</span></span>
+        <div class="kpi-bar"></div>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">CONECTANDO...</span>
+    </div>
+  </header>
+
+  <!-- ========== MAIN LAYOUT ========== -->
+  <main class="main-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar glass-panel">
+      <div class="sidebar-section">
+        <label class="input-label" for="search-input">BUSCAR OBRA</label>
+        <div class="search-wrapper">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="5.5" cy="5.5" r="4" stroke="#FF8C00" stroke-width="1.4"/>
+            <line x1="8.7" y1="8.7" x2="13" y2="13" stroke="#FF8C00" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="search-input" class="filter-input" placeholder="Nome, endereço..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <label class="input-label" for="regional-select">REGIONAL</label>
+        <div class="select-wrapper">
+          <select id="regional-select" class="filter-select">
+            <option value="">Todas as Regionais</option>
+            <option value="Barreiro">Barreiro</option>
+            <option value="Centro-Sul">Centro-Sul</option>
+            <option value="Leste">Leste</option>
+            <option value="Nordeste">Nordeste</option>
+            <option value="Noroeste">Noroeste</option>
+            <option value="Norte">Norte</option>
+            <option value="Oeste">Oeste</option>
+            <option value="Pampulha">Pampulha</option>
+            <option value="Venda Nova">Venda Nova</option>
+          </select>
+          <svg class="select-arrow" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="#FF8C00" stroke-width="1.5" fill="none"/></svg>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <label class="input-label">TIPO DE OBRA</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-type="all" id="btn-all">Todas</button>
+          <button class="toggle-btn" data-type="public" id="btn-public">Públicas</button>
+          <button class="toggle-btn" data-type="licensed" id="btn-licensed">Licenciadas</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <label class="input-label">STATUS</label>
+        <div class="status-filters" id="status-filters">
+          <!-- Populated dynamically -->
+          <div class="filter-skeleton"></div>
+          <div class="filter-skeleton"></div>
+          <div class="filter-skeleton"></div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="sidebar-section sidebar-legend">
+        <label class="input-label">LEGENDA</label>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#FF8C00;box-shadow:0 0 6px #FF8C00"></span>
+          <span>Obra Pública</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#00BFFF;box-shadow:0 0 6px #00BFFF"></span>
+          <span>Obra Licenciada</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#FF8C00;opacity:0.4;border:1px dashed #FF8C00"></span>
+          <span>Localização Estimada</span>
+        </div>
+      </div>
+
+      <!-- Results counter -->
+      <div class="sidebar-footer">
+        <span class="results-label">EXIBINDO</span>
+        <span class="results-count" id="results-count">0 obras</span>
+      </div>
+    </aside>
+
+    <!-- MAP CONTAINER -->
+    <div class="map-wrapper">
+      <div id="map"></div>
+
+      <!-- Loading overlay -->
+      <div class="map-loading" id="map-loading">
+        <div class="loader-content">
+          <div class="loader-ring"></div>
+          <p class="loader-text" id="loader-text">Carregando dados do Portal PBH...</p>
+          <div class="loader-bar-wrap">
+            <div class="loader-bar" id="loader-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error overlay -->
+      <div class="map-error hidden" id="map-error">
+        <div class="error-content glass-panel">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="#FF8C00" stroke-width="1.5"/>
+            <line x1="20" y1="12" x2="20" y2="22" stroke="#FF8C00" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20" cy="28" r="1.5" fill="#FF8C00"/>
+          </svg>
+          <p id="error-message">Erro ao carregar os dados.</p>
+          <button class="retry-btn" id="retry-btn">TENTAR NOVAMENTE</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== LIBRARIES ========== -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <!-- ========== MAIN APP ========== -->
+  <script src="app.js"></script>
+</body>
+</html>
